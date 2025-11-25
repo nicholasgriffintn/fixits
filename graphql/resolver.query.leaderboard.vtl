@@ -1,0 +1,10 @@
+{
+  "version": "2018-05-29",
+  "operation": "Query",
+  "query": {
+    "expression": "fixitId = :fixitId",
+    "expressionValues": {
+      ":fixitId": $util.dynamodb.toDynamoDBJson($ctx.args.fixitId)
+    }
+  }
+}

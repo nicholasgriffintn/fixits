@@ -1,0 +1,32 @@
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type LeaderboardEntry {
+  fixitId: ID!
+  user: String!
+  points: Int!
+  bugsClosed: Int!
+  lastEventTimestamp: AWSDateTime!
+}
+
+type Query {
+  leaderboard(fixitId: ID!): [LeaderboardEntry!]!
+}
+
+type Mutation {
+  publishLeaderboardUpdate(
+    fixitId: ID!
+    user: String!
+    points: Int!
+    bugsClosed: Int!
+    lastEventTimestamp: AWSDateTime!
+  ): LeaderboardEntry!
+}
+
+type Subscription {
+  leaderboardUpdated(fixitId: ID!): LeaderboardEntry!
+    @aws_subscribe(mutations: ["publishLeaderboardUpdate"])
+}

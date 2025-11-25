@@ -1,0 +1,56 @@
+name: Report Fixit Activity
+
+on:
+  issues:
+    types: [opened, closed, reopened]
+  pull_request:
+    types: [opened, closed]
+  workflow_dispatch:
+
+jobs:
+  notify-fixit-platform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST fixit event to AWS API
+        env:
+          FIXIT_API_URL: ${{ secrets.FIXIT_API_URL }}
+          FIXIT_SHARED_SECRET: ${{ secrets.FIXIT_SHARED_SECRET }}
+          FIXIT_LABEL_NAME: ${{ vars.FIXIT_LABEL_NAME }}
+        run: |
+          if [ -z "$FIXIT_API_URL" ]; then
+            echo "FIXIT_API_URL secret missing"; exit 1;
+          fi
+          if [ -z "$FIXIT_SHARED_SECRET" ]; then
+            echo "FIXIT_SHARED_SECRET secret missing"; exit 1;
+          fi
+
+          PAYLOAD=$(cat "$GITHUB_EVENT_PATH")
+          LABEL_NAME=${FIXIT_LABEL_NAME:-fixit}
+
+          HAS_LABEL=$(jq -r --arg label "$LABEL_NAME" '
+            def norm($s): ($s // "" | ascii_downcase);
+            if .pull_request then
+              (.pull_request.labels // [] | map(norm(.name)) | any(. == norm($label)))
+            elif .issue then
+              (.issue.labels // [] | map(norm(.name)) | any(. == norm($label)))
+            elif .label then
+              norm(.label.name) == norm($label)
+            else
+              false
+            end
+          ' "$GITHUB_EVENT_PATH")
+
+          if [ "$HAS_LABEL" != "true" ]; then
+            echo "Event missing '$LABEL_NAME' label, skipping.";
+            exit 0;
+          fi
+
+          SIGNATURE=$(printf '%s' "$PAYLOAD" | openssl dgst -sha256 -hmac "$FIXIT_SHARED_SECRET" | sed 's/^.* //')
+
+          curl -sS -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Delivery: $GITHUB_RUN_ID" \
+            -H "X-GitHub-Event: $GITHUB_EVENT_NAME" \
+            -H "X-Hub-Signature-256: sha256=$SIGNATURE" \
+            "$FIXIT_API_URL/github-event" \
+            -d "$PAYLOAD"

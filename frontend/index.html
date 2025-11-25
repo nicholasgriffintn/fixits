@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixit Leaderboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Fixit Leaderboard</h1>
+        <div class="controls">
+          <label for="fixit-select">Quarter</label>
+          <select id="fixit-select"></select>
+        </div>
+        <p id="status">Loading…</p>
+      </header>
+      <section>
+        <table id="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Points</th>
+              <th>Bugs Closed</th>
+              <th>Last Update</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="leaderboard.js"></script>
+  </body>
+</html>
